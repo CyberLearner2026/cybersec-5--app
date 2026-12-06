@@ -1,0 +1,26 @@
+{
+  "name": "CyberSec 50 — Kurs Bezpieczeństwa",
+  "short_name": "CyberSec 50",
+  "description": "Kompletny kurs cyberbezpieczeństwa po polsku: 50 konkretnych lekcji od podstaw do zaawansowanej praktyki.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
