@@ -1065,254 +1065,432 @@ const LESSONS = [
     "module": "Moduł 7: Bezpieczeństwo sieci, Active Directory i Chmury",
     "title": "Firewalle, IDS/IPS, WAF i segmentacja sieci — projektowanie obrony warstwowej (Defense in Depth)",
     "summary": "Filtrowanie ruchu stanowego, wykrywanie sygnatur i anomalii oraz izolowanie krytycznych zasobów.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Defense in Depth i segmentacja sieci",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Firewalle, IDS/IPS, WAF i segmentacja sieci — projektowanie obrony warstwowej (Defense in Depth)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Defense in Depth (obrona warstwowa)</strong> polega na tym, że bezpieczeństwo nie opiera się na jednym murze — jeśli atakujący ominie lub złamie jedną warstwę, napotyka kolejne kontrole: segmentację sieci, firewalle, systemy wykrywania/zapobiegania, twardą konfigurację hostów, MFA i monitoring.",
+          "<strong>Segmentacja sieci</strong> dzieli infrastrukturę na mniejsze strefy (np. strefa z publicznymi serwerami WWW / DMZ, sieć pracowników, sieć serwerów bazodanowych, sieć zarządzania) i ogranicza ruch między nimi. Dzięki temu przejęcie pojedynczego komputera biurowego nie daje automatycznie swobodnego dostępu do baz danych czy kontrolerów domeny."
+        ],
+        "bullets": [
+          "<strong>DMZ (Strefa zdemilitaryzowana):</strong> wydzielona podsieć na usługi wystawione na internet — jeśli serwer WWW w DMZ zostanie przejęty, nie ma bezpośredniej drogi do sieci wewnętrznej.",
+          "<strong>Domyślna odmowa (Default Deny):</strong> reguły firewalla powinny zezwalać wyłącznie na konkretny, uzasadniony ruch (źródło, cel, port, protokół) i blokować resztę."
+        ]
+      },
+      {
+        "heading": "2. Firewall stanowy, IDS/IPS oraz WAF",
+        "paragraphs": [
+          "<strong>Firewall stanowy (Stateful Firewall)</strong> śledzi stan połączeń (np. czy pakiet należy do już nawiązanego połączenia TCP), a nowoczesne firewalle nowej generacji (NGFW) analizują też aplikacje i tożsamość. <strong>IDS (Intrusion Detection System)</strong> wykrywa i alarmuje o podejrzanej aktywności (na podstawie sygnatur lub anomalii), a <strong>IPS (Intrusion Prevention System)</strong> może aktywnie blokować lub zrywać podejrzany ruch w locie.",
+          "<strong>WAF (Web Application Firewall)</strong> chroni ruch HTTP/HTTPS przed typowymi atakami na aplikacje webowe (np. SQLi, XSS, path traversal). WAF to jednak uzupełnienie bezpiecznego kodu, a nie jego zamiennik — ataki można nieraz próbować maskować kodowaniem, a obejście reguł WAF bywa możliwe."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Reguła typu „Allow Any → Any” (często spotykana po nieudanych próbach uruchomienia aplikacji) niweczy sens firewalla i otwiera drogę ruchu bocznego (lateral movement) po przejęciu jednego hosta.",
+    "tip": "Projektując reguły dostępu między strefami, zawsze zapisuj je w formie: [Strefa źródłowa] → [Strefa docelowa] : [Port/Protokół] + [Cel biznesowy]."
   },
   {
     "id": 37,
     "module": "Moduł 7: Bezpieczeństwo sieci, Active Directory i Chmury",
     "title": "Bezpieczeństwo Wi-Fi (WPA2/WPA3), VPN (WireGuard/OpenVPN) i bezpieczny dostęp zdalny",
     "summary": "Ochrona sieci bezprzewodowych, szyfrowane tunele oraz ryzyko publicznych hotspotów.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Bezpieczeństwo sieci bezprzewodowych: WPA2, WPA3 i pułapki Wi-Fi",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Bezpieczeństwo Wi-Fi (WPA2/WPA3), VPN (WireGuard/OpenVPN) i bezpieczny dostęp zdalny). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "W sieciach bezprzewodowych kluczowe jest szyfrowanie i uwierzytelnianie. Starsze protokoły <strong>WEP</strong> i <strong>TKIP</strong> są dawno złamane i nie wolno ich używać. Standardem jest <strong>WPA2</strong> (najlepiej z AES / CCMP), a nowszym i bardziej odpornym rozwiązaniem jest <strong>WPA3</strong> (m.in. ochrona przed offline dictionary attack na uzgadnianie klucza dzięki SAE).",
+          "W firmach stosuje się często <strong>WPA2/WPA3-Enterprise (802.1X)</strong>, gdzie każdy użytkownik ma własne poświadczenia lub certyfikat (np. RADIUS), zamiast jednego wspólnego hasła Wi-Fi dla wszystkich. W publicznych sieciach Wi-Fi (kawiarnie, lotniska, hotele) ruch jest w zasięgu innych osób, a napastnik może postawić fałszywy punkt dostępowy (<strong>Evil Twin</strong>)."
+        ],
+        "bullets": [
+          "<strong>WPA2-Personal (PSK):</strong> wspólne hasło — słabe hasło pozwala spróbować odgadnąć je offline po przechwyceniu wymiany kluczy.",
+          "<strong>Publiczne Wi-Fi:</strong> zawsze traktuj jak sieć niezaufaną; pilnuj HTTPS i korzystaj ze sprawdzonego VPN-a."
+        ]
+      },
+      {
+        "heading": "2. VPN (WireGuard, OpenVPN) i bezpieczny dostęp zdalny",
+        "paragraphs": [
+          "<strong>VPN (Virtual Private Network)</strong> tworzy szyfrowany tunel między urządzeniem zdalnym a siecią prywatną lub internetem. Współczesny <strong>WireGuard</strong> wyróżnia się prostą, audytowalną bazą kodu i wysoką wydajnością, a <strong>OpenVPN</strong> to sprawdzony, elastyczny standard działający w wielu środowiskach (często na UDP).",
+          "W dostępie zdalnym do infrastruktury firmowej kluczowe jest silne uwierzytelnianie (MFA, certyfikaty, klucze) oraz unikanie bezpośredniego wystawiania paneli administracyjnych (takich jak RDP na porcie 3389 czy SSH bez kluczy/MFA) na otwarty internet bez dodatkowych warstw ochrony (np. VPN, Zero Trust / bastion)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Wystawienie niezabezpieczonego lub słabo chronionego portu RDP (3389) bezpośrednio do publicznego internetu to jeden z najczęstszych punktów wejścia dla ataków siłowych i grup ransomware.",
+    "tip": "W pracy zdalnej łącz się z zasobami wewnętrznymi wyłącznie przez oficjalny VPN lub dedykowaną bramę dostępu z włączonym MFA — nigdy przez przypadkowe darmowe proxy lub nieznane tunelery."
   },
   {
     "id": 38,
     "module": "Moduł 7: Bezpieczeństwo sieci, Active Directory i Chmury",
     "title": "Active Directory od podstaw — domeny, kontrolery, GPO, Kerberos i NTLM",
     "summary": "Jak działa firmowe środowisko Windows i dlaczego AD jest głównym celem ataków wewnątrz sieci.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Czym jest Active Directory i dlaczego jest tak ważne?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Active Directory od podstaw — domeny, kontrolery, GPO, Kerberos i NTLM). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Active Directory (AD)</strong> to usługa katalogowa firmy Microsoft, która centralnie zarządza tożsamościami (użytkownikami, komputerami, grupami) oraz politykami w sieci opartej na systemach Windows. Serwerem zarządzającym bazą AD jest <strong>Domain Controller (DC)</strong>.",
+          "Jeśli atakujący przejmie konto <strong>Domain Admin</strong> (administratora domeny), zyskuje kontrolę nad komputerami i zasobami w całej domenie AD — dlatego w atakach wewnątrz sieci niemal każdy cel prowadzi właśnie do przejęcia AD."
+        ],
+        "bullets": [
+          "<strong>Jednostki organizacyjne (OU) i GPO (Group Policy Objects):</strong> pozwalają centralnie wdrażać ustawienia bezpieczeństwa, oprogramowanie, reguły zapory czy skrypty na setkach lub tysiącach komputerów.",
+          "<strong>Grupy uprawnień:</strong> przypisuj uprawnienia do ról/grup, a nie bezpośrednio do pojedynczych kont, i regularnie sprawdzaj członków grup uprzywilejowanych."
+        ]
+      },
+      {
+        "heading": "2. Kerberos i NTLM w pigułce",
+        "paragraphs": [
+          "W domenie Windows uwierzytelnianie opiera się przede wszystkim na protokole <strong>Kerberos</strong> (używa biletów: TGT — Ticket Granting Ticket oraz TGS — Ticket Granting Service wydawanych przez KDC na kontrolerze domeny) oraz starszym <strong>NTLM</strong> (wyzwanie–odpowiedź oparte na haszach NTLM).",
+          "<strong>NTLM</strong> ma poważne ograniczenia bezpieczeństwa (m.in. podatność na ataki relay, gdy nie wymusza się podpisywania/ochrony sesji, np. SMB signing) — dlatego organizacje dążą do ograniczania NTLM i opierania się na Kerberosie oraz nowoczesnym uwierzytelnianiu."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Włączenie SMB signing na serwerach i stacjach roboczych oraz ograniczanie przestarzałego NTLM to jedne z najważniejszych kroków chroniących domenę przed atakami relay i przechwytywaniem uwierzytelniania w sieci lokalnej.",
+    "tip": "Zrozumienie różnicy między kontem lokalnym (na konkretnym komputerze) a kontem domenowym (w Active Directory) to podstawa — lokalny admin na laptopie X nie jest automatycznie adminem na laptopie Y ani w całej domenie."
   },
   {
     "id": 39,
     "module": "Moduł 7: Bezpieczeństwo sieci, Active Directory i Chmury",
     "title": "Najczęstsze wektory ataków i obrony w Active Directory — Kerberoasting, delegacje i Tiering",
     "summary": "Zrozumienie nadużyć protokołów AD oraz segregacji uprawnień administracyjnych.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Kerberoasting, AS-REP Roasting i nadużycia delegacji",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Najczęstsze wektory ataków i obrony w Active Directory — Kerberoasting, delegacje i Tiering). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "W Active Directory usługi działające pod kontami użytkowników (z ustawionym SPN — Service Principal Name) mogą być celem ataku <strong>Kerberoasting</strong>: każdy zwykły uwierzytelniony użytkownik domeny może poprosić kontroler domeny o bilet TGS dla danej usługi, a bilet ten jest zaszyfrowany haszem konta usługowego — jeśli konto usługowe ma słabe hasło, można próbować je złamać offline.",
+          "Podobnie <strong>AS-REP Roasting</strong> dotyczy kont, dla których wyłączono wymóg preautentykacji Kerberos. Z kolei błędnie skonfigurowane <strong>delegacje</strong> (zwłaszcza unconstrained delegation — nieograniczona delegacja) pozwalają przejąć lub nadużyć bilety innych użytkowników łączących się z podatnym serwerem."
+        ],
+        "bullets": [
+          "<strong>Silne hasła lub gMSA:</strong> dla kont usługowych stosuj długie, losowe hasła albo <strong>Group Managed Service Accounts (gMSA)</strong>, które automatycznie rotują hasła.",
+          "<strong>Ograniczaj delegacje:</strong> unikaj unconstrained delegation; stosuj constrained delegation tylko tam, gdzie jest niezbędna, i pilnuj flagi „Sensitive account / Cannot be delegated” na kontach uprzywilejowanych."
+        ]
+      },
+      {
+        "heading": "2. Model Tiering (warstwowanie uprawnień) i ochrona poświadczeń",
+        "paragraphs": [
+          "Klasyczny błąd w AD to logowanie się kontem Domain Admin na zwykłym komputerze użytkownika lub stacji, z której przegląda się internet i pocztę — jeśli taki komputer zostanie przejęty, poświadczenia lub sesje admina mogą zostać przechwycone w pamięci albo z lokalnych sesji.",
+          "<strong>Model Tiering</strong> dzieli infrastrukturę na warstwy (np. Tier 0: kontrolery domeny i tożsamość; Tier 1: serwery aplikacji/danych; Tier 2: stacje robocze użytkowników) i zabrania „przechodzenia” poświadczeń z wyższej warstwy na niższą."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Nigdy nie używaj konta Domain Admin do codziennej pracy, przeglądania internetu ani logowania się na zwykłe stacje robocze — każde takie logowanie zwiększa szansę przejęcia całej domeny.",
+    "tip": "Pamiętaj o zasadzie: „Atakujący włamują się przez systemy, a obrońcy wygrywają dzięki tożsamości i porządkowi w uprawnieniach” — regularny audyt grup uprzywilejowanych i kont usługowych daje ogromny efekt."
   },
   {
     "id": 40,
     "module": "Moduł 7: Bezpieczeństwo sieci, Active Directory i Chmury",
     "title": "Bezpieczeństwo chmury (AWS/Azure/GCP) — model współdzielonej odpowiedzialności i IAM",
     "summary": "Gdzie kończy się odpowiedzialność dostawcy chmury, a zaczyna odpowiedzialność klienta.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Model współdzielonej odpowiedzialności (Shared Responsibility Model)",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Bezpieczeństwo chmury (AWS/Azure/GCP) — model współdzielonej odpowiedzialności i IAM). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "W chmurze obliczeniowej (AWS, Microsoft Azure, Google Cloud) bezpieczeństwo to wspólna odpowiedzialność dostawcy i klienta — ale granica przesuwa się w zależności od modelu usługi (IaaS, PaaS, SaaS).",
+          "Dostawca chmury odpowiada za <strong>bezpieczeństwo samej chmury</strong> (fizyczne centra danych, sprzęt, hipernadzorcy, warstwa sieciowa dostawcy). Klient odpowiada za <strong>bezpieczeństwo w chmurze</strong>: konfigurację tożsamości i dostępu, polityki sieciowe, szyfrowanie, aktualizacje systemów na maszynach wirtualnych oraz zabezpieczenie własnych aplikacji i danych."
+        ],
+        "bullets": [
+          "<strong>IaaS (np. maszyny wirtualne EC2/VM):</strong> klient zarządza m.in. systemem operacyjnym, aplikacją, regułami sieciowymi i danymi.",
+          "<strong>PaaS / SaaS:</strong> dostawca przejmuje więcej warstw infrastruktury i platformy, ale klient nadal odpowiada m.in. za uprawnienia użytkowników, konfigurację dostępu i dane."
+        ]
+      },
+      {
+        "heading": "2. IAM, publiczne zasoby i logi audytowe w chmurze",
+        "paragraphs": [
+          "W chmurze najczęstsze incydenty wynikają z błędnej konfiguracji, a nie z „włamania w dostawcę”: nadmiernie szerokich uprawnień w <strong>IAM (Identity and Access Management)</strong> (np. `*` na zasobach lub akcjach), wycieku kluczy dostępowych, publicznie wystawionych magazynów obiektów/baz danych (np. publiczny bucket S3) lub braku MFA na kontach uprzywilejowanych.",
+          "Każda akcja w API chmury powinna być logowana (np. CloudTrail / Activity Log / Cloud Audit Logs) i monitorowana pod kątem nietypowych logowań, tworzenia nowych kluczy czy zmian w politykach IAM."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "W chmurze „domyślnie bezpieczne” nie zawsze oznacza „zamknięte na wszystko”. Zawsze sprawdzaj widoczność zasobów (publiczna vs prywatna), uprawnienia IAM oraz czy konto root/główne ma włączone MFA i nie jest używane do codziennej pracy.",
+    "tip": "Włącz MFA na koncie głównym (root) od razu po założeniu konta chmurowego i dla codziennych zadań używaj osobnych kont/ról z najmniejszymi potrzebnymi uprawnieniami."
   },
   {
     "id": 41,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "Jak działa centrum operacji bezpieczeństwa (SOC) — poziomy L1/L2/L3, triage i eskalacja",
     "summary": "Codzienna praca analityka obrony, odsiewanie fałszywych alarmów i obsługa zgłoszeń.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Czym jest SOC i jak działa podział na poziomy L1, L2 i L3?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Jak działa centrum operacji bezpieczeństwa (SOC) — poziomy L1/L2/L3, triage i eskalacja). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>SOC (Security Operations Center)</strong> to zespół ludzi, procesów i technologii odpowiedzialny za ciągłe monitorowanie, wykrywanie, analizę i reagowanie na zagrożenia bezpieczeństwa w organizacji.",
+          "W wielu zespołach SOC stosuje się podział na poziomy analityków (choć w mniejszych organizacjach role się przenikają): <strong>SOC L1</strong> prowadzi wstępny przegląd alertów (triage) i obsługuje typowe zdarzenia według procedur (playbooków); <strong>SOC L2</strong> pogłębia śledztwo, koreluje ślady z wielu systemów i potwierdza skalę incydentu; <strong>SOC L3</strong> zajmuje się złożonymi incydentami, threat huntingiem, analizą zaawansowanych technik lub złośliwego oprogramowania oraz udoskonalaniem reguł detekcji."
+        ],
+        "bullets": [
+          "<strong>Triage (priorytetyzacja i wstępna ocena):</strong> szybkie ustalenie, czy alert to fałszywy alarm (False Positive), zwykła aktywność administracyjna (Benign True Positive) czy realny atak (True Positive).",
+          "<strong>Playbook / Runbook:</strong> krok po kroku opisuje, co sprawdzić i jak zareagować na dany typ alertu (np. podejrzany phishing, alert antywirusa, nietypowe logowanie)."
+        ]
+      },
+      {
+        "heading": "2. Eskalacja, komunikacja i higiena pracy w SOC",
+        "paragraphs": [
+          "Dobry alert dla L2/L3 to nie hasło „coś się dzieje”, tylko konkretny kontekst: co dokładnie wywołało regułę, jakie hosty i konta biorą udział, jakie znaleziono wskaźniki (IOC / zachowania) oraz co już zostało sprawdzone.",
+          "Największym wrogiem pracy w SOC jest <strong>zmęczenie alertami (alert fatigue)</strong> — zbyt wiele głośnych, niskiej jakości reguł zagłusza realne zagrożenia, dlatego strojenie reguł i utrzymywanie aktualnej wiedzy o środowisku są tak samo ważne jak samo reagowanie."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Zamykanie alertu jako „false positive” bez sprawdzenia kontekstu hosta, konta i powiązanych zdarzeń to prosta droga do przeoczenia prawdziwego ataku, który wygląda na pierwszy rzut oka jak zwykły błąd.",
+    "tip": "Ćwicząc rolę analityka SOC, zawsze odpowiadaj na 4 pytania: Kto? (konto/użytkownik), Skąd/Gdzie? (host/IP), Co dokładnie? (proces/zdarzenie/ruch) i Czy to jest typowe dla tego środowiska?"
   },
   {
     "id": 42,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "Logowanie zdarzeń i systemy SIEM — korelacja logów z Windows, Linux, firewalli i chmury",
     "summary": "Zbieranie i łączenie śladów z wielu źródeł w spójną oś czasu incydentu.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Dlaczego jeden log to za mało i po co jest SIEM?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Logowanie zdarzeń i systemy SIEM — korelacja logów z Windows, Linux, firewalli i chmury). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Pojedynczy log rzadko opowiada całą historię. Firewall widzi połączenie sieciowe, serwer WWW widzi żądanie HTTP, stacja robocza widzi uruchomiony proces, a kontroler domeny widzi logowanie konta — dopiero zestawienie tych źródeł pozwala odtworzyć pełny przebieg ataku.",
+          "<strong>SIEM (Security Information and Event Management)</strong> centralnie zbiera, normalizuje, przechowuje, przeszukuje i koreluje logi z wielu źródeł (systemy Windows/Linux, firewalle, proxy, serwery aplikacji, chmura) oraz generuje alerty na podstawie reguł korelacji."
+        ],
+        "bullets": [
+          "<strong>Synchronizacja czasu (NTP):</strong> bez jednakowego, dokładnego czasu na wszystkich systemach odtworzenie kolejności zdarzeń w incydencie staje się koszmarem.",
+          "<strong>Centralne logowanie:</strong> chroni dowody przed ich skasowaniem lub modyfikacją na przejętym hoście."
+        ]
+      },
+      {
+        "heading": "2. Jakie logi są najbardziej wartościowe w praktyce?",
+        "paragraphs": [
+          "Nie wszystkie logi mają równą wartość — nadmiar „szumu” bez kluczowych zdarzeń podnosi koszty i utrudnia szukanie. W praktyce bezcenne są m.in. logi uwierzytelniania (udane i nieudane logowania, nietypowe źródła/godziny), tworzenia procesów i linii poleceń, zmian w kontach/grupach/uprawnieniach, ruchu sieciowego oraz zdarzeń bezpieczeństwa w chmurze."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Jeśli nie logujesz kluczowych zdarzeń (np. uruchamiania procesów z pełną linią poleceń czy logowań administracyjnych), najlepszy system SIEM nie wyczaruje danych, których nigdy nie zapisano.",
+    "tip": "Przy analizie dowolnego incydentu zacznij od ułożenia prostej osi czasu (Timeline) w UTC z podaniem źródła każdego wpisu."
   },
   {
     "id": 43,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "EDR, XDR i analiza zachowań procesów — jak wykrywa się nowoczesne ataki bezplikowe",
     "summary": "Monitorowanie punktów końcowych, telemetria procesów i reagowanie na żywo.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Od klasycznego antywirusa do EDR i XDR",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (EDR, XDR i analiza zachowań procesów — jak wykrywa się nowoczesne ataki bezplikowe). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Tradycyjny antywirus opierał się głównie na sygnaturach znanych plików. Współczesne ataki często używają znanych, legalnych narzędzi systemowych (tzw. <strong>Living off the Land / LotL</strong>, np. PowerShell, WMI, narzędzia administracyjne), wykonują kod w pamięci lub modyfikują zachowanie procesów bez zostawiania klasycznego „wirusa” na dysku.",
+          "<strong>EDR (Endpoint Detection and Response)</strong> działa jako agent na punkcie końcowym (stacji roboczej, serwerze) i zbiera bogatą telemetrię behawioralną: tworzenie procesów, zależności rodzic–dziecko, połączenia sieciowe, dostęp do pamięci innych procesów, modyfikacje rejestru czy plików — a także pozwala szybko izolować hosta z sieci lub ubić proces. <strong>XDR (Extended Detection and Response)</strong> rozszerza tę widoczność i korelację na kolejne warstwy (np. sieć, tożsamość, pocztę, chmurę)."
+        ],
+        "bullets": [
+          "<strong>Drzewo procesów (Process Tree):</strong> nietypowe powiązania procesów (np. przeglądarka lub klient poczty uruchamiający powłokę lub skrypt) to klasyczny sygnał do sprawdzenia.",
+          "<strong>Izolacja hosta:</strong> szybkie odcięcie zagrożonej maszyny od sieci (z zachowaniem połączenia do konsoli zarządzającej) hamuje rozprzestrzenianie się ataku."
+        ]
+      },
+      {
+        "heading": "2. Analiza zachowań bez paniki i pochopnego zabijania procesów",
+        "paragraphs": [
+          "Podczas analizy zdarzeń na punkcie końcowym patrz na całą sekwencję: co uruchomiło dany proces, z jakimi argumentami, jakim kontem, z jakimi plikami lub adresami IP się kontaktował i czy przed tym lub po tym pojawiły się inne anomalie."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Wrażliwy agent EDR/XDR sam w sobie nie chroni przed błędami w konfiguracji uprawnień, brakiem aktualizacji ani nadmiernymi prawami użytkowników — to potężny czujnik i narzędzie reakcji, a nie magiczna tarcza.",
+    "tip": "Zawsze zwracaj uwagę na pełną linię poleceń (command line) i katalog roboczy procesu — sama nazwa `powershell.exe` czy `python3` może oznaczać zarówno codzienną pracę administratora, jak i atak."
   },
   {
     "id": 44,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "MITRE ATT&CK i Cyber Kill Chain — mapowanie taktyk, technik i procedur atakujących (TTP)",
     "summary": "Wspólny język obrony do analizy zachowań przeciwnika i wykrywania luk w detekcji.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Czym jest MITRE ATT&CK i czym są TTP?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (MITRE ATT&CK i Cyber Kill Chain — mapowanie taktyk, technik i procedur atakujących (TTP)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>MITRE ATT&CK</strong> to baza wiedzy opisująca rzeczywiste zachowania przeciwników na podstawie zaobserwowanych ataków. Dzieli działania na <strong>Taktyki</strong> (cel, jaki atakujący chce osiągnąć w danym momencie, np. Initial Access, Execution, Persistence, Privilege Escalation, Credential Access, Lateral Movement, Exfiltration, Impact) oraz <strong>Techniki</strong> (jak ten cel osiąga, np. konkretne techniki użycia skryptów, zadań harmonogramu czy dostępu do poświadczeń).",
+          "<strong>TTP (Tactics, Techniques, and Procedures)</strong> to najbardziej trwały poziom opisu przeciwnika — w przeciwieństwie do pojedynczego adresu IP czy hasza pliku, które napastnik może zmienić w minutę, zmiana sposobu działania i procedur wymaga od niego znacznie więcej wysiłku."
+        ],
+        "bullets": [
+          "<strong>Cyber Kill Chain:</strong> klasyczny model faz ataku (m.in. rozpoznanie, uzbrojenie, dostarczenie, eksploatacja, instalacja, dowodzenie i kontrola/C2, realizacja celu) — pomocny do myślenia o przerywaniu łańcucha ataku na różnych etapach.",
+          "<strong>Mapowanie detekcji:</strong> przypisując reguły SIEM/EDR do technik ATT&CK, zobaczysz, które etapy ataku masz dobrze pokryte, a gdzie są „martwe pola”."
+        ]
+      },
+      {
+        "heading": "2. Jak korzystać z ATT&CK w nauce i w pracy?",
+        "paragraphs": [
+          "Gdy czytasz opis incydentu lub raport z testów, spróbuj nazwać poszczególne kroki językiem taktyk i technik ATT&CK — to od razu porządkuje myślenie: jak atakujący wszedł, jak utrzymał dostęp, jak zdobył uprawnienia i do czego dążył."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "ATT&CK to macierz zachowań, a nie lista kontrolna, którą „odhacza się raz na zawsze” — nowe techniki i warianty pojawiają się stale, a priorytety należy dobierać do zagrożeń istotnych dla konkretnego środowiska.",
+    "tip": "Wykorzystuj matrycę ATT&CK jako mapę do nauki: dla jednej techniki sprawdź jej opis, przykłady użycia oraz rekomendowane źródła logów i metody łagodzenia ryzyka."
   },
   {
     "id": 45,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "Reagowanie na incydenty (Incident Response) — przygotowanie, izolacja, eradykacja i odtworzenie",
     "summary": "Spokojne działanie krok po kroku podczas ataku ransomware lub wycieku danych.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Fazy reagowania na incydenty (IR)",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Reagowanie na incydenty (Incident Response) — przygotowanie, izolacja, eradykacja i odtworzenie). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Podczas realnego incydentu (np. infekcji ransomware, kompromitacji konta lub wycieku danych) najgorszym doradcą jest chaos i działanie „na oślep”. Standardowe metodyki (np. NIST) dzielą reagowanie na incydenty na fazy: <strong>Przygotowanie (Preparation)</strong>, <strong>Wykrywanie i analiza (Detection & Analysis)</strong>, <strong>Powstrzymanie, eradykacja i odtworzenie (Containment, Eradication & Recovery)</strong> oraz <strong>Działania poincydntowe (Post-Incident / Lessons Learned)</strong>.",
+          "Najpierw zależy nam na <strong>powstrzymaniu (containment)</strong> rozprzestrzeniania się zagrożenia i zabezpieczeniu kluczowych dowodów, następnie na <strong>eradykacji</strong> (usunięciu przyczyny, złośliwych mechanizmów trwałości i załataniu luki), a potem na bezpiecznym <strong>odtworzeniu</strong> systemów z czystych źródeł."
+        ],
+        "bullets": [
+          "<strong>Krótkoterminowe vs długoterminowe powstrzymanie:</strong> najpierw szybkie odcięcie zagrożonego hosta/konta, a potem trwałe zamknięcie drogi, którą atakujący wszedł i poruszał się po sieci.",
+          "<strong>Komunikacja i kanał zapasowy:</strong> gdy padnie firmowa poczta lub komunikator, zespół IR musi mieć ustalony niezależny sposób kontaktu oraz aktualne kontakty alarmowe."
+        ]
+      },
+      {
+        "heading": "2. Po incydencie — wnioski bez szukania kozła ofiarnego",
+        "paragraphs": [
+          "Po opanowaniu sytuacji spisuje się dokładną oś czasu, ocenia skutki i wdraża usprawnienia: co zadziałało dobrze, co zawiodło, jakich logów brakowało i jakie zabezpieczenia trzeba poprawić, żeby ten sam wektor nie zadziałał ponownie."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "W pośpiechu podczas incydentu łatwo przez przypadek zniszczyć ślady w pamięci lub wysłać informację o wykryciu ataku kanałem, który atakujący już obserwuje — trzymaj się procedur, dokumentuj działania i konsultuj decyzje z zespołem IR.",
+    "tip": "Przećwicz scenariusze na sucho (tzw. tabletop exercise) — omówienie na spokojnie „co robimy, gdy zaszyfruje się kluczowy serwer” oszczędza cenne godziny w prawdziwym kryzysie."
   },
   {
     "id": 46,
     "module": "Moduł 8: Blue Team, SOC, SIEM i reagowanie na incydenty",
     "title": "Podstawy informatyki śledczej (DFIR) i analizy złośliwego oprogramowania — pamięć RAM, dysk i IOC",
     "summary": "Zabezpieczanie dowodów, kolejność ulotności danych oraz bezpieczna statyczna analiza próbek.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Kolejność ulotności danych i zabezpieczanie dowodów (DFIR)",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Podstawy informatyki śledczej (DFIR) i analizy złośliwego oprogramowania — pamięć RAM, dysk i IOC). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>DFIR (Digital Forensics and Incident Response)</strong> łączy informatykę śledczą z reagowaniem na incydenty. Kluczową zasadą jest zachowanie integralności dowodów (m.in. praca na kopiach/obrazach, liczenie haszy kryptograficznych, dokumentowanie każdego kroku) oraz uwzględnienie <strong>kolejności ulotności danych (order of volatility)</strong>.",
+          "Najbardziej ulotne są dane w rejestrach CPU, pamięci podręcznej i <strong>pamięci RAM</strong> (aktywne procesy, połączenia sieciowe, klucze lub złośliwy kod działający wyłącznie w pamięci) — po wyłączeniu zasilania zawartość RAM znika, dlatego w wielu scenariuszach zrzut pamięci jest cenniejszy niż pochopne wyłączenie komputera."
+        ],
+        "bullets": [
+          "<strong>Łańcuch powiernictwa (Chain of Custody):</strong> jasny zapis, skąd pochodzi dowód, kto go zabezpieczył, kiedy i jak weryfikowano jego integralność.",
+          "<strong>IOC (Indicators of Compromise):</strong> wskaźniki kompromitacji (np. hasze plików, domeny/IP C2, klucze rejestru, ścieżki) — przydatne do szybkiego przeszukania środowiska, ale często krótkotrwałe, dlatego łączymy je z TTP."
+        ]
+      },
+      {
+        "heading": "2. Podstawy analizy malware: statyczna kontra dynamiczna",
+        "paragraphs": [
+          "<strong>Analiza statyczna</strong> bada plik bez jego uruchamiania (hasz, metadane, nagłówki, napisy/strings, ewentualna dekompilacja/disassemblacja). <strong>Analiza dynamiczna</strong> obserwuje zachowanie próbki podczas kontrolowanego uruchomienia w całkowicie odizolowanym środowisku laboratoryjnym (maszyna wirtualna bez dostępu do sieci produkcyjnej, z wyłączonymi folderami współdzielonymi i schowkiem)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Nigdy nie analizuj podejrzanych plików czy złośliwego oprogramowania na swoim głównym komputerze ani w sieci domowej/firmowej — zawsze używaj odizolowanego laboratorium i migawek (snapshotów).",
+    "tip": "Już na poziomie podstawowej analizy statycznej sprawdzenie hasza pliku, jego rozmiaru, podpisu cyfrowego i widocznych ciągów znaków potrafi szybko odróżnić oczywisty śmieć od próbki wymagającej głębszego zbadania."
   },
   {
     "id": 47,
     "module": "Moduł 9: Socjotechnika, GRC, kariera i plan działania",
     "title": "Socjotechnika i phishing — psychologia manipulacji oraz techniczna ochrona poczty (SPF, DKIM, DMARC)",
     "summary": "Jak działają kampanie phishingowe, jak je rozpoznawać i jak zabezpieczać domenę pocztową.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Dlaczego socjotechnika działa i jak rozpoznawać phishing?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Socjotechnika i phishing — psychologia manipulacji oraz techniczna ochrona poczty (SPF, DKIM, DMARC)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Socjotechnika</strong> wykorzystuje ludzkie emocje i nawyki — pośpiech, strach, zaufanie do autorytetu, chęć pomocy czy ciekawość — aby skłonić ofiarę do kliknięcia złośliwego linku, podania hasła, zatwierdzenia fałszywego MFA albo wykonania przelewu/udostępnienia danych.",
+          "Współczesny phishing coraz rzadziej wygląda jak koślawy spam z błędami językowymi — bywa spersonalizowany (spear phishing), podszywa się pod znane narzędzia, logowania lub procesy biznesowe i używa stron wyglądających identycznie jak prawdziwe serwisy. Dlatego kluczowe jest <strong>sprawdzanie faktycznego adresu docelowego (domeny)</strong>, weryfikacja nietypowych próśb niezależnym kanałem oraz odporne MFA (np. FIDO2/passkeys)."
+        ],
+        "bullets": [
+          "<strong>Presja czasu i tajemnica:</strong> „pilne zablokowanie konta w 24h”, „nie dzwoń, tylko szybko potwierdź” — czerwona lampka, żeby zwolnić i sprawdzić.",
+          "<strong>Fałszywe monity MFA (MFA fatigue / push bombing):</strong> wielokrotne żądania akceptacji logowania na telefonie, gdy Ty wcale się nie logujesz — nigdy nie klikaj „Zatwierdź”, żeby „święty spokój” mieć."
+        ]
+      },
+      {
+        "heading": "2. Techniczna ochrona poczty: SPF, DKIM i DMARC",
+        "paragraphs": [
+          "Aby utrudnić podszywanie się pod domenę w poczcie e-mail, konfiguruje się trzy mechanizmy oparte na rekordach DNS:"
+        ],
+        "bullets": [
+          "<strong>SPF (Sender Policy Framework):</strong> określa w rekordzie TXT domeny, które serwery IP/hosty są uprawnione do wysyłania poczty w imieniu tej domeny.",
+          "<strong>DKIM (DomainKeys Identified Mail):</strong> dodaje kryptograficzny podpis cyfrowy do wybranych nagłówków i treści wiadomości, pozwalając odbiorcy sprawdzić, czy wiadomość pochodzi z deklarowanej domeny i nie została zmieniona po drodze.",
+          "<strong>DMARC (Domain-based Message Authentication, Reporting, and Conformance):</strong> łączy wyniki SPF i DKIM ze zgodnością domeny nadawcy, określa politykę co zrobić z wiadomościami niespełniającymi wymogów (np. `none`, `quarantine`, `reject`) oraz wysyła raporty o nadużyciach."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Samo ustawienie polityki DMARC na `p=none` tylko raportuje problem — nie blokuje jeszcze fałszywych wiadomości; po zweryfikowaniu legalnych źródeł wysyłki należy dążyć do `p=quarantine` lub `p=reject`.",
+    "tip": "Jeśli dostajesz nietypową wiadomość z prośbą o pilny przelew, zmianę numeru konta lub podanie danych, zweryfikuj to znanym, niezależnym numerem telefonu lub komunikatorem — nie używając danych kontaktowych z tej samej podejrzanej wiadomości."
   },
   {
     "id": 48,
     "module": "Moduł 9: Socjotechnika, GRC, kariera i plan działania",
     "title": "Hardening systemów i zarządzanie podatnościami (Vulnerability Management) — od skanu do łatania",
     "summary": "Utwardzanie konfiguracji serwerów, priorytetyzacja CVSS i cykl życia poprawek.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Hardening (utwardzanie) systemów i usług",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Hardening systemów i zarządzanie podatnościami (Vulnerability Management) — od skanu do łatania). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Hardening</strong> to systematyczne ograniczanie zbędnych funkcji, usług, kont i uprawnień w systemie operacyjnym, aplikacji lub urządzeniu sieciowym, aby zmniejszyć powierzchnię ataku i utrudnić atakującemu działanie po ewentualnym wejściu.",
+          "W praktyce oznacza to m.in. usuwanie lub wyłączanie nieużywanych usług i portów, wyłączanie domyślnych/nieużywanych kont, egzekwowanie silnych haseł i MFA, bezpieczną konfigurację protokołów (wyłączenie starych wersji TLS/SMB/NTLM), włączenie zapory sieciowej i odpowiedniego logowania."
+        ],
+        "bullets": [
+          "<strong>Benchmarki (np. CIS Benchmarks):</strong> gotowe, sprawdzone listy rekomendacji konfiguracyjnych dla konkretnych systemów i platform — warto dopasować je do realnych potrzeb środowiska, żeby nie zepsuć działania aplikacji."
+        ]
+      },
+      {
+        "heading": "2. Zarządzanie podatnościami (Vulnerability Management) — od wykrycia do łaty",
+        "paragraphs": [
+          "Zarządzanie podatnościami to ciągły proces: inwentaryzacja zasobów (nie można chronić tego, czego nie zna się w inwentarzu) → wykrywanie podatności (skanery, powiadomienia dostawców, audyty) → <strong>priorytetyzacja</strong> → wdrażanie poprawek (patching) lub obejść (workarounds) → weryfikacja po naprawie.",
+          "Ocena <strong>CVSS</strong> opisuje techniczną wagę podatności, ale w praktyce priorytet zależy też od kontekstu: czy podatny system jest wystawiony na internet, czy ma już znane aktywne wykorzystanie w atakach (np. katalogi znanych wykorzystywanych luk, jak CISA KEV), jak krytyczne dane przetwarza i czy istnieje skuteczne obejście."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Aktualizacje bezpieczeństwa należy wdrażać regularnie i sprawnie, ale na produkcji zawsze przydaje się środowisko testowe lub okno wdrożeniowe i kopia zapasowa — wadliwa łatka albo nieprzemyślana zmiana konfiguracji potrafi unieruchomić krytyczną usługę.",
+    "tip": "Najlepszy skaner podatności nie pomoże, jeśli w firmie stoją „zapomniane” serwery lub aplikacje poza inwentarzem — zacznij od rzetelnej listy zasobów i ich właścicieli."
   },
   {
     "id": 49,
     "module": "Moduł 9: Socjotechnika, GRC, kariera i plan działania",
     "title": "GRC w praktyce — ISO 27001, NIS2, RODO, ciągłość działania (BCP/DRP) i kopie zapasowe 3-2-1",
     "summary": "Dlaczego procedury, zgodność prawna i przetestowane backupy ratują firmę w kryzysie.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. GRC (Governance, Risk, Compliance) oraz ISO 27001, NIS2 i RODO",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (GRC w praktyce — ISO 27001, NIS2, RODO, ciągłość działania (BCP/DRP) i kopie zapasowe 3-2-1). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>GRC (Ład, Zarządzanie Ryzykiem i Zgodność)</strong> spina bezpieczeństwo techniczne z celami biznesowymi, odpowiedzialnością zarządu, politykami i wymogami prawnymi. Bez procesów i odpowiedzialności nawet świetne narzędzia szybko przestają być aktualizowane i nadzorowane.",
+          "W europejskim kontekście często spotkasz normę <strong>ISO/IEC 27001</strong> (system zarządzania bezpieczeństwem informacji — oparty na ciągłym doskonaleniu i zarządzaniu ryzykiem), dyrektywę <strong>NIS2</strong> (podnoszącą wymagania w zakresie zarządzania ryzykiem, zgłaszania incydentów i ciągłości działania dla kluczowych i ważnych sektorów) oraz <strong>RODO / GDPR</strong> (ochrona danych osobowych — m.in. minimalizacja danych, podstawa prawna, bezpieczeństwo przetwarzania, zgłaszanie naruszeń i prawa osób, których dane dotyczą)."
+        ],
+        "bullets": [
+          "<strong>Dokumentacja ma służyć ludziom:</strong> krótkie, zrozumiałe i aktualne procedury (np. nadawania dostępu, obsługi incydentu, backupu) działają znacznie lepiej niż martwe dokumenty pisane wyłącznie „pod audyt”."
+        ]
+      },
+      {
+        "heading": "2. Ciągłość działania (BCP/DRP) i zasada kopii zapasowych 3-2-1",
+        "paragraphs": [
+          "<strong>BCP (Business Continuity Plan)</strong> i <strong>DRP (Disaster Recovery Plan)</strong> określają, jak organizacja utrzyma kluczowe procesy w trakcie awarii lub ataku oraz jak odtworzy systemy i dane w założonym czasie (kluczowe są tu wskaźniki <strong>RPO</strong> — jak dużo danych można stracić w czasie, oraz <strong>RTO</strong> — jak szybko usługa musi wrócić do działania).",
+          "Podstawą odporności na awarie i ransomware jest zasada kopii zapasowych <strong>3-2-1</strong>: przechowuj co najmniej <strong>3</strong> kopie danych, na <strong>2</strong> różnych nośnikach/typach pamięci, z czego <strong>1</strong> kopia jest trzymana poza główną lokalizacją (off-site) — a dodatkowo w erze ransomware kluczowa jest <strong>odporność na modyfikację/usunięcie przez przejęte konto</strong> (np. kopie offline, air-gapped lub immutable / z blokadą niezmienności)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Kopia zapasowa podłączona stale na tym samym koncie administracyjnym lub bez testów odtwarzania może okazać się bezużyteczna w chwili kryzysu — backup, którego nigdy nie przetestowano pod kątem przywracania, to tylko założenie, a nie gwarancja.",
+    "tip": "Przy projektowaniu backupu zawsze sprawdź dwa pytania: Ile godzin/minut danych stracimy przy odtworzeniu (RPO) i jak długo potrwa samo przywrócenie systemu (RTO)?"
   },
   {
     "id": 50,
     "module": "Moduł 9: Socjotechnika, GRC, kariera i plan działania",
     "title": "Ścieżki kariery, portfolio i 90-dniowy plan rozwoju w cyberbezpieczeństwie",
     "summary": "Red Team vs Blue Team vs AppSec vs GRC — jak budować praktyczne umiejętności i wejść do branży.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Główne ścieżki w cyberbezpieczeństwie — co dla kogo?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Ścieżki kariery, portfolio i 90-dniowy plan rozwoju w cyberbezpieczeństwie). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Cyberbezpieczeństwo to szeroka dziedzina i nie trzeba od razu znać wszystkiego naraz. Najpopularniejsze kierunki to <strong>Blue Team / SOC / DFIR</strong> (obrona, monitoring, analiza logów, reagowanie na incydenty), <strong>Red Team / Pentesting / Offensive Security</strong> (symulowanie ataków, szukanie podatności, testy bezpieczeństwa), <strong>AppSec / Product Security</strong> (bezpieczeństwo aplikacji, przegląd kodu, modelowanie zagrożeń, CI/CD), <strong>Cloud / Infrastructure Security</strong> oraz <strong>GRC</strong>.",
+          "Warto pamiętać, że w cyberbezpieczeństwie rzadko startuje się zupełnie bez podstaw IT — solidna znajomość sieci, systemów Windows/Linux i sposobu działania aplikacji daje ogromną przewagę na starcie."
+        ],
+        "bullets": [
+          "<strong>Blue Team / SOC:</strong> dobra ścieżka na wejście, jeśli lubisz śledztwa, logi, systemy i reagowanie na zdarzenia.",
+          "<strong>Red Team / Pentesting:</strong> wymaga cierpliwości, dociekliwości, szacunku dla prawa i zasad RoE oraz dużej praktyki w laboratoriach.",
+          "<strong>AppSec / Chmura:</strong> świetne połączenie, jeśli lubisz programowanie, architekturę lub automatyzację."
+        ]
+      },
+      {
+        "heading": "2. Portfolio zamiast pustych deklaracji oraz 90-dniowy plan działania",
+        "paragraphs": [
+          "Zamiast wymieniać dziesiątki narzędzi w CV, buduj konkretne <strong>portfolio</strong>: opisane własne projekty w laboratorium (np. konfiguracja sieci, analiza logów/PCAP, własne skrypty w Pythonie/Bashu, notatki z rozwiązań wyzwań edukacyjnych z naciskiem na wnioski i naprawę, a nie na gotowe rozwiązania z internetu).",
+          "<strong>Prosty plan 90 dni:</strong> <strong>Dni 1–30</strong> — fundamenty systemów (Linux/Windows), sieci (TCP/IP, DNS, HTTP) i bezpiecznych nawyków w laboratorium; <strong>Dni 31–60</strong> — praktyka w wybranym obszarze (np. analiza ruchu/logów albo podstawy bezpieczeństwa web/sieci) i małe skrypty automatyzujące; <strong>Dni 61–90</strong> — większy projekt końcowy z dokumentacją, udokumentowanie wniosków na GitHubie/notatkach i przegląd wymagań na konkretne role juniorskie."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Nie kupuj drogich „cudownych kursów obiecujących pracę po weekendzie” i nie kopiuj cudzych rozwiązań bez zrozumienia — w rekrutacji liczy się realne zrozumienie podstaw, umiejętność logicznego rozumowania i uczciwość w tym, co faktycznie potrafisz.",
+    "tip": "Wybierz jedną główną ścieżkę na najbliższe miesiące, rób krótkie, ale regularne sesje praktyczne i zapisuj z każdej lekcji lub ćwiczenia 3 najważniejsze wnioski."
   }
 ];
