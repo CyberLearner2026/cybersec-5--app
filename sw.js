@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybersec-50-v4';
+const CACHE_NAME = 'cybersec-50-v5';
 const ASSETS = [
   './',
   './index.html',
