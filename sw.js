@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybersec-50-v1';
+const CACHE_NAME = 'cybersec-50-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,8 @@ const ASSETS = [
   './lessons.js',
   './app.js',
   './manifest.json',
-  './icons/icon-192.svg',
-  './icons/icon-512.svg'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
