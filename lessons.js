@@ -639,255 +639,426 @@ const LESSONS = [
     "module": "Moduł 4: Kryptografia i PKI",
     "title": "Przechowywanie haseł i zarządzanie sekretami — salting, bcrypt/Argon2 i najczęstsze błędy wdrożeniowe",
     "summary": "Dlaczego zwykły MD5/SHA256 nie wystarcza do haseł, jak działa sól i koszt obliczeniowy oraz gdzie trzymać klucze API.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Dlaczego zwykły SHA-256 lub MD5 to za mało dla haseł?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Przechowywanie haseł i zarządzanie sekretami — salting, bcrypt/Argon2 i najczęstsze błędy wdrożeniowe). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Zwykłe funkcje skrótu (takie jak MD5, SHA-1 czy nawet SHA-256) zostały zaprojektowane po to, aby działać <strong>maksymalnie szybko</strong>. Z perspektywy haszowania haseł to wada: na współczesnej karcie graficznej (GPU) lub klastrze można przetestować miliardy kombinacji na sekundę.",
+          "Ponadto bez losowej <strong>soli (salt)</strong> dwóch użytkowników z tym samym hasłem (np. `Lato2026!`) ma identyczny hasz, co ułatwia masowe łamanie haseł i używanie wstępnie wyliczonych tablic (rainbow tables)."
+        ],
+        "bullets": [
+          "<strong>Sól kryptograficzna (Salt):</strong> unikalna, losowa wartość generowana osobno dla każdego hasła i zapisywana obok hasza — sprawia, że nawet identyczne hasła mają zupełnie inne skróty.",
+          "<strong>Koszt obliczeniowy (Work factor / Koszt pamięci):</strong> algorytmy haszowania haseł celowo spowalniają wyliczanie hasza i wymagają pamięci RAM, aby ataki siłowe były kosztowne."
+        ]
+      },
+      {
+        "heading": "2. Argon2id, bcrypt oraz zarządzanie sekretami",
+        "paragraphs": [
+          "Do haszowania haseł użytkowników stosujemy wyłącznie dedykowane funkcje: <strong>Argon2id</strong> (obecny rekomendowany standard, odporny na ataki GPU/ASIC dzięki wymogom pamięciowym) lub sprawdzone <strong>bcrypt</strong> (z odpowiednio dobranym kosztem).",
+          "Równie ważne jest zarządzanie sekretami (klucze API, hasła do baz danych, klucze prywatne): nigdy nie wpisuj ich na sztywno w kodzie źródłowym ani w repozytorium Git. Korzystaj ze zmiennych środowiskowych na serwerze lub dedykowanych menedżerów sekretów (np. HashiCorp Vault, AWS Secrets Manager) i rotuj klucze."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Wrzucenie klucza API, hasła do bazy lub klucza prywatnego do publicznego (a czasem nawet prywatnego) repozytorium Git to klasyczny błąd — boty skanują publiczne commity w czasie rzeczywistym, a samo usunięcie pliku w kolejnym commicie nie kasuje sekretu z historii repozytorium.",
+    "tip": "Dodaj pliki lokalne z sekretami (np. `.env`) do `.gitignore`, a w repozytorium trzymaj wyłącznie przykładowy szablon `.env.example` z pustymi wartościami."
   },
   {
     "id": 22,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Prawo, etyka i zasady engagementu (RoE) — granica między testem a przestępstwem",
     "summary": "Zakres upoważnienia, pisemna zgoda, okno testowe, wyłączenia oraz odpowiedzialność karna i cywilna.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Zgoda, zakres i Rules of Engagement (RoE)",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Prawo, etyka i zasady engagementu (RoE) — granica między testem a przestępstwem). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Testy penetracyjne, skanowanie portów czy próby włamania bez wyraźnego, udokumentowanego upoważnienia właściciela systemu są nielegalne i mogą skutkować odpowiedzialnością karną oraz cywilną — nawet jeśli „chciałeś tylko sprawdzić, czy strona jest bezpieczna” lub zgłaszasz błąd w dobrej wierze.",
+          "Przed rozpoczęciem każdego profesjonalnego testu ustala się <strong>Rules of Engagement (RoE)</strong>: dokładny zakres adresów IP/domen (in-scope), systemy wyłączone z testów (out-of-scope), dozwolone okna czasowe, procedurę na wypadek awarii oraz kontakty alarmowe."
+        ],
+        "bullets": [
+          "<strong>In-scope vs Out-of-scope:</strong> testujesz tylko to, na co masz pisemną zgodę — przypadkowe skanowanie sąsiedniego adresu IP dostawcy chmury może wyjść poza zakres.",
+          "<strong>Ataki DoS i socjotechnika:</strong> testy obciążeniowe, wysyłanie phishingowych e-maili czy wejście fizyczne wymagają osobnych, wyraźnych zapisów w zgodzie."
+        ]
+      },
+      {
+        "heading": "2. Gdzie można legalnie ćwiczyć umiejętności ofensywne?",
+        "paragraphs": [
+          "Aby bezpiecznie i zgodnie z prawem rozwijać warsztat ofensywny, korzystaj z dedykowanych platform treningowych oraz własnych maszyn wirtualnych: TryHackMe, Hack The Box, PortSwigger Web Security Academy, OverTheWire czy lokalnie stawianych środowisk typu OWASP Juice Shop lub DVWA."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Nigdy nie skanuj ani nie testuj cudzych serwerów, firm, uczelni czy losowych adresów IP z internetu bez wyraźnego upoważnienia i odpowiednich programów (np. oficjalnie zdefiniowanych programów bug bounty z jasno opisanym zakresem).",
+    "tip": "Zawsze przechowuj w bezpiecznym miejscu kopię pisemnego zakresu testów (Scope / RoE) oraz weryfikuj, czy cel należy do środowiska treningowego lub objętego upoważnieniem."
   },
   {
     "id": 23,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Metodyka testów penetracyjnych — fazy od rekonesansu po raportowanie",
     "summary": "Przebieg rzetelnego pentestu, dokumentowanie dowodów (PoC) i pisanie raportu użytecznego dla programistów.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Od rekonesansu po eksploatację i post-eksploatację",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Metodyka testów penetracyjnych — fazy od rekonesansu po raportowanie). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Rzetelny test penetracyjny nie polega na bezmyślnym odpaleniu skanera i zrzucie surowego raportu. To uporządkowany proces, w którym każda kolejna faza opiera się na wnioskach z poprzedniej:",
+          "1. <strong>Rekonesans (pasywny i aktywny)</strong> — poznanie celu, domen, usług i technologii. 2. <strong>Enumeracja i analiza podatności</strong> — znalezienie słabych punktów i ich ręczna weryfikacja. 3. <strong>Eksploatacja</strong> — bezpieczne potwierdzenie możliwości wykorzystania luki (Proof of Concept). 4. <strong>Post-eksploatacja i eskalacja</strong> — ocena realnego wpływu biznesowego (np. co atakujący może osiągnąć po wejściu do systemu). 5. <strong>Raportowanie i retest</strong> — opis błędu, dowody i konkretne rekomendacje naprawy."
+        ],
+        "bullets": [
+          "<strong>Proof of Concept (PoC):</strong> minimalny, bezpieczny dowód, że luka rzeczywiście występuje i daje określony skutek — bez niszczenia danych produkcyjnych.",
+          "<strong>Ocena wpływu (Impact) zamiast samego skanera:</strong> podatność o wysokim wyniku technicznym w izolowanym teście może mieć niższy priorytet niż błąd autoryzacji dający dostęp do danych wszystkich klientów."
+        ]
+      },
+      {
+        "heading": "2. Dobry raport techniczny i biznesowy",
+        "paragraphs": [
+          "Raport z testów czyta zarówno zarząd (który potrzebuje podsumowania ryzyk i priorytetów), jak i zespół techniczny (który potrzebuje dokładnych kroków odtworzenia, dotkniętych endpointów/hostów oraz jasnej instrukcji, jak naprawić przyczynę źródłową, a nie tylko objaw)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Wklejenie surowego wydruku ze skanera automatycznego bez sprawdzenia, czy podatność da się potwierdzić i jak wygląda w kontekście aplikacji, obniża wartość testu i marnuje czas zespołu naprawczego.",
+    "tip": "Już od pierwszych ćwiczeń w labie rób notatki i zrzuty ekranu/żądań z każdego kroku — nawyk rzetelnego dokumentowania buduje świetne portfolio i ułatwia naukę."
   },
   {
     "id": 24,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Środowisko narzędziowe (Kali Linux) — jak świadomie korzystać z narzędzi zamiast klikać na ślepo",
     "summary": "Zrozumienie co narzędzie robi w sieci i systemie, zamiast ślepego uruchamiania gotowych skryptów.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Narzędzie to wzmacniacz wiedzy, a nie zamiennik myślenia",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Środowisko narzędziowe (Kali Linux) — jak świadomie korzystać z narzędzi zamiast klikać na ślepo). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Kali Linux</strong> to dystrybucja oparta na Debianie, w której zgromadzono setki narzędzi do rekonesansu, skanowania sieci, testów aplikacji webowych, analizy pakietów czy informatyki śledczej.",
+          "Pułapka początkujących polega na uruchamianiu gotowych skryptów lub narzędzi z internetu bez rozumienia, jakie pakiety wysyłają, jakie pliki modyfikują i dlaczego w ogóle działają. Gdy narzędzie zawiedzie lub pojawi się niestandardowy przypadek, osoba rozumiejąca protokoły i system poradzi sobie nadal — osoba „klikająca na ślepo” utknie."
+        ],
+        "bullets": [
+          "<strong>Czytaj dokumentację i flagi (`--help`, `man`):</strong> zawsze sprawdzaj, co robi dana opcja (np. czy skan jest agresywny, czy wysyła dużo zapytań i może przeciążyć cel).",
+          "<strong>Uważaj na cudze skrypty z internetu:</strong> nigdy nie uruchamiaj na swoim systemie nieznanych skryptów `curl ... | sudo bash` bez przejrzenia ich zawartości."
+        ]
+      },
+      {
+        "heading": "2. Higiena pracy w środowisku testowym",
+        "paragraphs": [
+          "Utrzymuj system i narzędzia w porządku, trzymaj notatki i wyniki z każdego ćwiczenia w osobnym katalogu projektu, a po zakończeniu pracy w laboratorium wyłączaj maszyny wirtualne i zamykaj otwarte tunele sieciowe."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Ślepe uruchamianie głośnych lub agresywnych skanów (np. bez kontroli tempa lub z nieodpowiednimi skryptami) potrafi zawiesić wrażliwą usługę albo wygenerować potężny szum w logach i systemach wykrywania.",
+    "tip": "Zanim użyjesz nowego narzędzia, przetestuj je najpierw na własnym lokalnym celu w laboratorium i obejrzyj jego ruch w Wiresharku lub `tcpdump`, żeby zobaczyć, jak działa pod spodem."
   },
   {
     "id": 25,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Pasywny i aktywny OSINT — zbieranie informacji o domenach, infrastrukturze i wyciekach",
     "summary": "Biały wywiad z otwartych źródeł, certyfikaty CT, DNS, metadane i higiena informacji o organizacji.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. OSINT pasywny kontra aktywny",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Pasywny i aktywny OSINT — zbieranie informacji o domenach, infrastrukturze i wyciekach). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>OSINT (Open Source Intelligence)</strong> to pozyskiwanie i analiza informacji z publicznie dostępnych źródeł — bez włamywania się do systemów zamkniętych.",
+          "<strong>Rekonesans pasywny</strong> nie wysyła pakietów bezpośrednio do testowanej infrastruktury celu (korzysta np. z publicznych baz DNS, dzienników Certificate Transparency, wyszukiwarek czy ogólnodostępnych profili). <strong>Rekonesans aktywny</strong> wchodzi już w bezpośrednią interakcję z zasobami celu (np. zapytania do serwerów DNS celu, skanowanie portów, sprawdzanie publicznych katalogów) — co w środowiskach produkcyjnych jest łatwo widoczne w logach i systemach IDS/WAF."
+        ],
+        "bullets": [
+          "<strong>Certificate Transparency (CT logs):</strong> publiczne dzienniki wydanych certyfikatów TLS — często ujawniają nazwy subdomen (np. `vpn.`, `staging.`, `dev.`), zanim jeszcze pojawią się w wynikach wyszukiwarek.",
+          "<strong>Rekordy DNS i WHOIS:</strong> pozwalają zmapować infrastrukturę pocztową, dostawców chmury i powiązane domeny.",
+          "<strong>Metadane w plikach publicznych:</strong> dokumenty PDF, DOCX czy obrazy udostępniane w sieci mogą zawierać autorów, wersje oprogramowania lub ścieżki wewnętrzne."
+        ]
+      },
+      {
+        "heading": "2. Perspektywa obrońcy (Attack Surface Management)",
+        "paragraphs": [
+          "Te same techniki OSINT wykorzystuje zespół obrony, aby spojrzeć na własną organizację oczami napastnika: czy nie zapomniano wyłączyć starej subdomeny z aplikacją testową, czy w publicznych repozytoriach nie wiszą klucze lub konfiguracje, a czy pracownicy nie ujawniają w sieci zbyt wielu szczegółów o architekturze firmy."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Pasywność kończy się w momencie, gdy zaczniesz wysyłać zapytania lub pakiety bezpośrednio w stronę infrastruktury celu. W prawdziwych testach zawsze pilnuj, czy dana aktywność mieści się w dozwolonym zakresie i czasie.",
+    "tip": "Zadbaj o własną higienę cyfrową: włącz MFA wszędzie, używaj menedżera haseł, nie publikuj prywatnych danych ani kluczy w sieci i regularnie sprawdzaj ustawienia prywatności kont."
   },
   {
     "id": 26,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Skanowanie sieci i enumeracja usług — Nmap, banery, wersje i identyfikacja celów",
     "summary": "Odkrywanie aktywnych hostów, otwartych portów, wersji usług oraz mapowanie punktów wejścia.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Odkrywanie hostów i skanowanie portów w Nmap",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Skanowanie sieci i enumeracja usług — Nmap, banery, wersje i identyfikacja celów). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Po ustaleniu zakresu adresów IP kolejnym krokiem w laboratorium lub autoryzowanym audycie sieciowym jest rozpoznanie, które hosty odpowiadają, jakie mają otwarte porty i jakie usługi na nich działają.",
+          "<strong>Nmap</strong> pozwala łączyć różne techniki sondowania: wykrywanie żywych hostów, skanowanie portów TCP/UDP, odpytywanie banerów oraz wykrywanie wersji usług i systemu operacyjnego."
+        ],
+        "bullets": [
+          "<strong>Odkrywanie hostów (np. `-sn`):</strong> sprawdza, które adresy IP w podsieci odpowiadają na sondy bez pełnego skanowania portów.",
+          "<strong>Skanowanie portów (`-sS` SYN scan, `-sT` TCP connect, `-p-` wszystkie 65535 portów TCP):</strong> pozwala nie przeoczyć usług działających na portach niestandardowych (np. `8443` zamiast `443`).",
+          "<strong>Wykrywanie wersji (`-sV`) i skryptów domyślnych (`-sC`):</strong> pomaga zidentyfikować konkretne oprogramowanie i jego wersję — ale zawsze trzeba pamiętać, że baner można zmodyfikować lub ukryć."
+        ]
+      },
+      {
+        "heading": "2. Interpretacja wyników: open, closed i filtered",
+        "paragraphs": [
+          "Nmap nie zgaduje — wnioskuje na podstawie odpowiedzi sieciowych. Stan <strong>open</strong> oznacza, że usługa na danym porcie przyjmuje połączenia; <strong>closed</strong> oznacza, że host odpowiedział odmową (port zamknięty, ale stos sieciowy hosta żyje); <strong>filtered</strong> oznacza brak jednoznacznej odpowiedzi lub komunikat błędu sieciowego — najczęściej przez firewall albo filtrowanie pakietów po drodze."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Skanowanie portów na pełnej prędkości w nieprzygotowanej sieci potrafi wywołać alarmy w IDS/IPS, zablokować Twój adres IP na firewallu, a w skrajnych przypadkach zakłócić działanie niestabilnych usług. W labie zawsze kontroluj zakres i tempo skanowania.",
+    "tip": "Zapisuj wyniki skanowania w wielu formatach naraz (`-oA nazwa_pliku` w Nmapie wygeneruje format normalny, XML i greppowalny), żeby łatwo wrócić do danych później."
   },
   {
     "id": 27,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Enumeracja SMB, SNMP, LDAP i katalogów sieciowych — gdzie najczęściej wyciekają informacje",
     "summary": "Praktyczne wyliczanie udziałów sieciowych, użytkowników i konfiguracji w sieci lokalnej.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Gdzie kryją się cenne informacje w sieci wewnętrznej?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Enumeracja SMB, SNMP, LDAP i katalogów sieciowych — gdzie najczęściej wyciekają informacje). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Sam otwarty port (np. 445 dla SMB, 161 dla SNMP, 389/636 dla LDAP) mówi tylko tyle, że usługa nasłuchuje. Prawdziwa enumeracja polega na sprawdzeniu, jakie zasoby, nazwy użytkowników, udziały sieciowe lub dane konfiguracyjne usługa udostępnia.",
+          "W sieciach firmowych i laboratoryjnych częstym problemem są udziały sieciowe <strong>SMB</strong> z dostępem anonimowym lub dla zbyt szerokiej grupy, domyślne/słabe wspólnoty (community strings) w <strong>SNMP</strong> czy nadmiernie otwarte zapytania do katalogów <strong>LDAP</strong>."
+        ],
+        "bullets": [
+          "<strong>SMB (porty 139/445):</strong> udostępnianie plików i drukarek w Windows/Samba — czasem zawierają skrypty logowania, kopie zapasowe lub konfiguracje z hasłami.",
+          "<strong>SNMP (port 161/UDP):</strong> służy do monitorowania urządzeń sieciowych — jeśli nie jest zabezpieczony (np. SNMPv3 z uwierzytelnianiem i szyfrowaniem), potrafi ujawnić informacje o interfejsach, ruchu i konfiguracji."
+        ]
+      },
+      {
+        "heading": "2. Obrona przed nadmierną enumeracją",
+        "paragraphs": [
+          "Wyłączaj nieużywane protokoły i udziały, blokuj anonimowy dostęp do zasobów, stosuj silne uwierzytelnianie (np. SMB signing, SNMPv3, LDAPS) oraz ograniczaj dostęp sieciowy do usług administracyjnych wyłącznie do uprawnionych stacji zarządzających."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Katalogi sieciowe i współdzielone dyski często stają się „skrzynką skarbów” z zapomnianymi plikami `hasla.txt`, konfiguracjami VPN czy starymi skryptami — regularny przegląd uprawnień do udziałów to podstawa higieny sieciowej.",
+    "tip": "Podczas porządkowania udziałów sieciowych szukaj nie tylko plików wrażliwych, ale przede wszystkim sprawdź, kto ma prawo zapisu w każdym katalogu udostępnionym."
   },
   {
     "id": 28,
     "module": "Moduł 5: Etyczny hacking, Kali Linux i OSINT",
     "title": "Skanery podatności vs ręczna weryfikacja — jak odróżniać realną lukę od false positive",
     "summary": "Jak działają skanery (OpenVAS, Nessus, Nuclei) i dlaczego wynik skanera to dopiero punkt wyjścia.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Co potrafi skaner podatności, a czego nie widzi?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Skanery podatności vs ręczna weryfikacja — jak odróżniać realną lukę od false positive). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Automatyczne skanery podatności (np. OpenVAS, Nessus, Nuclei) potrafią szybko przeszukać dziesiątki lub setki hostów pod kątem znanych sygnatur, wersji oprogramowania czy typowych błędnych konfiguracji.",
+          "Jednak skaner ma dwa duże ograniczenia: potrafi zgłaszać <strong>False Positives</strong> (fałszywe alarmy — np. na podstawie samego numeru wersji z banera, gdy dystrybucja już wgrała poprawkę bezpieczeństwa) oraz <strong>False Negatives</strong> (przepuszcza luki — szczególnie błędy logiki biznesowej, złożone łańcuchy autoryzacji czy podatności ukryte za uwierzytelnianiem)."
+        ],
+        "bullets": [
+          "<strong>False Positive:</strong> narzędzie twierdzi, że luka istnieje, ale w rzeczywistości nie da się jej wykorzystać.",
+          "<strong>False Negative:</strong> narzędzie nie zgłasza luki, mimo że podatność w systemie lub aplikacji istnieje."
+        ]
+      },
+      {
+        "heading": "2. Ręczna weryfikacja i priorytetyzacja napraw",
+        "paragraphs": [
+          "Każdy ważny wynik skanera należy zweryfikować: sprawdzić, czy poprawka jest już zainstalowana, czy podatny komponent jest faktycznie osiągalny i używany, a następnie ocenić realne ryzyko dla organizacji — zamiast łatać „na ślepo” wszystko według samej liczby CVSS."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Poleganie wyłącznie na automatycznym skanerze podatności daje złudne poczucie bezpieczeństwa: „zielony raport” nie oznacza braku luk w logice aplikacji ani braku podatności zero-day lub błędów konfiguracji uprawnień.",
+    "tip": "Po każdym skanowaniu wybierz 3–5 najważniejszych pozycji i prześledź je ręcznie od początku do końca — nauczysz się w ten sposób czytać mechanikę podatności zamiast polegać na automacie."
   },
   {
     "id": 29,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "Architektura nowoczesnej aplikacji webowej i praca z proxy przechwytującym (Burp Suite / OWASP ZAP)",
     "summary": "Przechwytywanie, modyfikacja i powtarzanie żądań HTTP/HTTPS podczas testów bezpieczeństwa.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Jak działa aplikacja webowa i proxy HTTP/HTTPS?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Architektura nowoczesnej aplikacji webowej i praca z proxy przechwytującym (Burp Suite / OWASP ZAP)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Współczesna aplikacja webowa to zazwyczaj frontend w przeglądarce (HTML, CSS, JavaScript, SPA/React), backend (API REST/GraphQL, logika biznesowa, uwierzytelnianie) oraz warstwa danych (bazy relacyjne/NoSQL, cache, pamięci obiektowe).",
+          "<strong>Proxy przechwytujące</strong> (np. Burp Suite lub OWASP ZAP) ustawia się pomiędzy przeglądarką a serwerem: przechwytuje każde żądanie HTTP/HTTPS, pozwala podejrzeć jego pełną treść, zmienić parametr, nagłówek lub metodę i wysłać zmodyfikowane żądanie do serwera."
+        ],
+        "bullets": [
+          "<strong>Przechwytywanie i modyfikacja w locie:</strong> pozwala sprawdzić, co dzieje się, gdy zmienisz wartość w formularzu, nagłówek lub ciasteczko już po kliknięciu przycisku w przeglądarce.",
+          "<strong>Powtarzanie żądań (Repeater):</strong> idealne do testowania pojedynczego żądania z różnymi danymi wejściowymi i obserwowania odpowiedzi serwera."
+        ]
+      },
+      {
+        "heading": "2. Konfiguracja certyfikatu proxy w środowisku testowym",
+        "paragraphs": [
+          "Aby proxy mogło podejrzeć ruch HTTPS z Twojego środowiska testowego, przeglądarka lub system w maszynie laboratoryjnej musi ufać certyfikatowi CA wygenerowanemu przez to proxy. Nigdy nie instaluj certyfikatów testowych narzędzi w zaufanym magazynie prywatnego systemu pracy na co dzień."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Zawsze sprawdzaj, czy w proxy nie masz włączonego „Intercept” na stałe, gdy przeglądasz inne karty — wstrzymane żądania mogą sprawiać wrażenie, że strony „zawiesiły się” i przestały ładować.",
+    "tip": "Przeanalizuj w proxy zwykłe logowanie do aplikacji treningowej: zobaczysz krok po kroku, jakie parametry lecą w żądaniu, jak wraca ciasteczko lub token i jak zachowuje się serwer przy błędnym haśle."
   },
   {
     "id": 30,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "SQL Injection (SQLi) — jak działają zapytania bazodanowe i jak skutecznie je parametryzować",
     "summary": "Mechanizm wstrzykiwania zapytań SQL, rodzaje SQLi oraz obrona przez Prepared Statements.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Jak powstaje SQL Injection?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (SQL Injection (SQLi) — jak działają zapytania bazodanowe i jak skutecznie je parametryzować). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>SQL Injection (SQLi)</strong> pojawia się wtedy, gdy aplikacja buduje zapytanie do bazy danych przez zwykłe sklejanie ciągów znaków (konkatenację) z danymi pochodzącymi od użytkownika.",
+          "Jeśli wejście użytkownika zawiera znaki sterujące języka SQL (np. cudzysłów `'` lub komentarz), interpreter bazy danych może potraktować fragment danych jako część polecenia SQL — co pozwala zmienić logikę zapytania, odczytać dane z innych tabel, a w skrajnych przypadkach (w zależności od konfiguracji i uprawnień bazy) zmodyfikować dane lub przejąć kontrolę nad serwerem."
+        ],
+        "bullets": [
+          "<strong>In-band SQLi:</strong> wynik zapytania lub komunikat błędu bazy wraca bezpośrednio w odpowiedzi aplikacji.",
+          "<strong>Blind SQLi (ślepe):</strong> aplikacja nie wypisuje danych ani błędów wprost, ale można wywnioskować prawdę lub fałsz po zachowaniu strony (boolean-based) albo opóźnieniu odpowiedzi (time-based)."
+        ]
+      },
+      {
+        "heading": "2. Skuteczna obrona: parametryzacja zapytań (Prepared Statements)",
+        "paragraphs": [
+          "Jedynym w pełni niezawodnym fundamentem ochrony przed SQLi jest <strong>parametryzacja zapytań (Prepared Statements / bindowanie parametrów)</strong> — niezależnie od tego, czy piszesz czysty SQL, czy korzystasz z bezpiecznego ORM. Wtedy struktura zapytania kompilowana jest osobno, a wartość parametru traktowana jest wyłącznie jako literalna dana, nigdy jako kod SQL."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Ukrywanie komunikatów błędów bazy danych na ekranie użytkownika jest dobrą praktyką produkcyjną (nie ujawnia szczegółów struktury), ale samo w sobie nie naprawia SQL Injection — dziura nadal istnieje, jeśli zapytanie jest sklejane z danych wejściowych.",
+    "tip": "Tam, gdzie składnia SQL nie pozwala na zwykłe parametryzowanie (np. dynamiczna nazwa kolumny `ORDER BY`), używaj sztywnej białej listy (allowlist) dozwolonych nazw zamiast wklejać surowe wejście użytkownika."
   },
   {
     "id": 31,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "Cross-Site Scripting (XSS) — Reflected, Stored i DOM-based oraz Content Security Policy (CSP)",
     "summary": "Wykonywanie złośliwego kodu w przeglądarce ofiary i wielowarstwowa ochrona przed XSS.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Trzy główne odmiany XSS",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Cross-Site Scripting (XSS) — Reflected, Stored i DOM-based oraz Content Security Policy (CSP)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Cross-Site Scripting (XSS)</strong> występuje wtedy, gdy aplikacja pozwala wstrzyknąć złośliwy kod (najczęściej JavaScript), który następnie wykonuje się w przeglądarce innego użytkownika w kontekście danej domeny.",
+          "Ponieważ skrypt działa w kontekście zalogowanej sesji ofiary na tej stronie, może próbować wyczytać wrażliwe dane z interfejsu, wykonać akcje w imieniu użytkownika, podmienić formularz lub (jeśli brakuje flagi `HttpOnly`) sięgnąć po ciasteczka."
+        ],
+        "bullets": [
+          "<strong>Reflected XSS (odzwierciedlony):</strong> dane wejściowe z żądania (np. parametr w URL) są natychmiast odbijane w odpowiedzi serwera bez odpowiedniego zakodowania.",
+          "<strong>Stored XSS (trwały):</strong> złośliwy ładunek zapisuje się na serwerze (np. w komentarzu, profilu lub wiadomości) i wykonuje u każdego, kto wyświetli ten wpis.",
+          "<strong>DOM-based XSS:</strong> podatność powstaje po stronie klienta w JavaScriptcie, gdy niebezpieczne źródło danych (np. `location.hash`) trafia do niebezpiecznego ujścia (sink, np. `innerHTML`)."
+        ]
+      },
+      {
+        "heading": "2. Obrona przed XSS: kodowanie kontekstowe i CSP",
+        "paragraphs": [
+          "Podstawą obrony jest <strong>kodowanie kontekstowe (output encoding)</strong> dopasowane do miejsca, w którym ląduje dana (treść HTML, atrybut, kontekst JS) oraz bezpieczne API po stronie frontendu (np. unikanie `innerHTML` na rzecz `textContent` lub bezpiecznych mechanizmów frameworków).",
+          "Dodatkową warstwą obronną jest nagłówek <strong>Content-Security-Policy (CSP)</strong>, który ogranicza, skąd przeglądarka może ładować i wykonywać skrypty oraz blokuje niezaufany kod inline."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Próba filtrowania samego słowa `<script>` czarną listą niemal zawsze zawodzi — w HTML i JavaScript istnieje mnóstwo innych sposobów wywołania kodu (np. atrybuty zdarzeń, inne tagi lub różne kodowania znaków).",
+    "tip": "Testując XSS w laboratorium, traktuj samo wyświetlenie prostego `alert()` jako sygnał, że kod wykonał się w kontekście strony, a następnie zastanów się nad realnym skutkiem w danej aplikacji."
   },
   {
     "id": 32,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "CSRF, CORS i błędy w obsłudze ciasteczek — dlaczego przeglądarka wysyła żądania w imieniu ofiary",
     "summary": "Zrozumienie Same-Origin Policy, błędnej konfiguracji CORS oraz ochrony przed CSRF.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Same-Origin Policy (SOP) kontra CSRF",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (CSRF, CORS i błędy w obsłudze ciasteczek — dlaczego przeglądarka wysyła żądania w imieniu ofiary). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Przeglądarka automatycznie dołącza ciasteczka przypisane do danej domeny przy wysyłaniu żądań do tej domeny — nawet jeśli żądanie zostało zainicjowane ze strony otwartej w innej karcie.",
+          "<strong>CSRF (Cross-Site Request Forgery)</strong> polega na tym, że złośliwa strona nakłania przeglądarkę zalogowanego użytkownika do wysłania niepożądanego żądania (np. zmiany adresu e-mail lub ustawień) do docelowej aplikacji, która ufa wyłącznie temu, że przyszło ciasteczko sesyjne."
+        ],
+        "bullets": [
+          "<strong>Ochrona przed CSRF:</strong> tokeny anty-CSRF powiązane z sesją użytkownika w żądaniach zmieniających stan oraz odpowiedni atrybut ciasteczka `SameSite` (`Lax` lub `Strict`).",
+          "<strong>Zasada:</strong> żądania `GET` nie powinny wywoływać trwałych zmian stanu (np. usuwania zasobów czy przelewów)."
+        ]
+      },
+      {
+        "heading": "2. CORS — kiedy przeglądarka pozwala czytać odpowiedź innej domenie?",
+        "paragraphs": [
+          "<strong>Same-Origin Policy (SOP)</strong> chroni przed tym, aby skrypt na `evil.com` odczytał odpowiedź z `bank.pl`. Mechanizm <strong>CORS (Cross-Origin Resource Sharing)</strong> pozwala serwerowi za pomocą nagłówków (np. `Access-Control-Allow-Origin`) świadomie otworzyć dostęp dla wybranych zaufanych źródeł.",
+          "Błąd pojawia się wtedy, gdy serwer bezmyślnie odbija dowolny nagłówek `Origin` jako zaufany i jednocześnie ustawia `Access-Control-Allow-Credentials: true` — wtedy złośliwa strona może odczytać wrażliwe dane z API w imieniu zalogowanego użytkownika."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Nie łącz dynamicznego odbijania nagłówka `Origin` z `Access-Control-Allow-Credentials: true` — sprawdzaj pochodzenie żądania względem ścisłej białej listy zaufanych domen.",
+    "tip": "Pamiętaj o różnicy: CORS decyduje o tym, czy skrypt w przeglądarce może **odczytać** odpowiedź z innego originu, a CSRF dotyczy **wysłania** żądania z dołączonymi poświadczeniami."
   },
   {
     "id": 33,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "Broken Access Control i IDOR — przejmowanie cudzych zasobów przez manipulację identyfikatorami",
     "summary": "Najczęstsza kategoria luk w OWASP Top 10: błędy autoryzacji obiektów i funkcji.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Czym jest Broken Access Control i IDOR?",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Broken Access Control i IDOR — przejmowanie cudzych zasobów przez manipulację identyfikatorami). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "<strong>Broken Access Control</strong> (błędy kontroli dostępu) to sytuacja, w której użytkownik może uzyskać dostęp do zasobów lub wykonać funkcje, do których nie ma uprawnień. Jedną z najbardziej znanych odmian tego problemu jest <strong>IDOR (Insecure Direct Object Reference)</strong>.",
+          "Klasyczny przykład IDOR: aplikacja pobiera profil lub fakturę na podstawie identyfikatora w URL/parametrze (`/api/users/42/orders`), ale sprawdza jedynie, czy użytkownik jest zalogowany — nie sprawdza zaś, czy rekord `42` naprawdę należy do tego zalogowanego użytkownika."
+        ],
+        "bullets": [
+          "<strong>Poziom obiektu (BOLA / IDOR):</strong> dostęp do cudzego rekordu po zmianie ID, UUID lub parametru w żądaniu.",
+          "<strong>Poziom funkcji (BFLA):</strong> zwykły użytkownik wywołuje endpoint administracyjny (np. `DELETE /api/users/10` lub `POST /api/admin/export`), bo aplikacja ukryła przycisk w UI, ale nie sprawdziła roli po stronie serwera."
+        ]
+      },
+      {
+        "heading": "2. Jak skutecznie naprawiać błędy kontroli dostępu?",
+        "paragraphs": [
+          "Kontrola dostępu musi być wymuszana <strong>po stronie serwera przy każdym żądaniu</strong> i opierać się na tożsamości ustalonej w sesji/tokenie, a nie na danych przesyłanych przez klienta. Domyślną polityką powinno być <strong>deny by default</strong> (odmowa, jeśli nie ma jawnego zezwolenia)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Ukrycie przycisku lub linku w interfejsie użytkownika (np. w Reactcie czy HTML) to nie jest kontrola dostępu — każdy może wysłać żądanie do API bezpośrednio, np. w konsoli lub narzędziu testowym.",
+    "tip": "Podczas testów własnej aplikacji zawsze załóż dwa konta o tym samym poziomie uprawnień (np. Użytkownik A i Użytkownik B) i spróbuj odczytać lub zmodyfikować zasób Użytkownika B jako Użytkownik A."
   },
   {
     "id": 34,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "SSRF, Path Traversal i nieufne przesyłanie plików (File Upload)",
     "summary": "Wymuszanie żądań z serwera, wychodzenie poza katalog główny oraz ryzyko wgrywania plików.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. SSRF (Server-Side Request Forgery) i Path Traversal",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (SSRF, Path Traversal i nieufne przesyłanie plików (File Upload)). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "W ataku <strong>SSRF</strong> to <strong>serwer aplikacji</strong> (a nie przeglądarka użytkownika) wykonuje żądanie sieciowe pod adres URL lub host podany albo zmodyfikowany przez użytkownika (np. przy pobieraniu awatara z linku, podglądzie linku czy webhooku). Ponieważ serwer często znajduje się wewnątrz sieci prywatnej lub ma dostęp do metadanych chmury, atakujący może spróbować odpytać usługi wewnętrzne, do których z zewnątrz nie ma dostępu.",
+          "<strong>Path Traversal (Directory Traversal)</strong> występuje, gdy aplikacja składa ścieżkę do pliku z wejścia użytkownika bez właściwej normalizacji i weryfikacji katalogu bazowego — użycie sekwencji takich jak `../` pozwala wtedy odczytać (lub nadpisać) pliki poza przeznaczonym katalogiem."
+        ],
+        "bullets": [
+          "<strong>Obrona przed SSRF:</strong> ścisła biała lista dozwolonych domen/hostów, blokada połączeń do adresów wewnętrznych/loopback/metadanych po rozwiązaniu DNS oraz wyłączenie niepotrzebnych schematów URL.",
+          "<strong>Obrona przed Path Traversal:</strong> rozwiązuj pełną ścieżkę kanoniczną (`realpath`) i sprawdź, czy zaczyna się od katalogu bazowego, albo odwołuj się do plików przez bezpieczne identyfikatory."
+        ]
+      },
+      {
+        "heading": "2. Bezpieczne przesyłanie plików (File Upload)",
+        "paragraphs": [
+          "Formularze wgrywania plików są groźne, gdy aplikacja ufa nazwie pliku lub rozszerzeniu przesłanemu przez użytkownika, przechowuje pliki w katalogu publicznie wykonywalnym na serwerze albo bez limitów rozmiaru i skanowania trafiają one do dalszego przetwarzania."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Weryfikacja samego rozszerzenia w nazwie pliku (np. `.jpg`) nie wystarcza: pliki wgrywane przez użytkowników przechowuj poza katalogiem wykonywalnym, nadawaj im losowe nazwy po stronie serwera, serwuj z odpowiednimi nagłówkami i ograniczaj rozmiary.",
+    "tip": "Zwróć uwagę na tzw. DNS rebinding przy ochronie przed SSRF — adres domenowy musi być sprawdzany w taki sposób, aby nie wskazywał na zasoby wewnętrzne w chwili faktycznego połączenia."
   },
   {
     "id": 35,
     "module": "Moduł 6: Bezpieczeństwo aplikacji webowych (OWASP)",
     "title": "Bezpieczeństwo REST API, GraphQL i JWT — nadmierne udostępnianie danych i brak limitów zapytań",
     "summary": "Specyfika podatności nowoczesnych API oraz bezpieczna weryfikacja tokenów JWT.",
-    "ready": false,
+    "ready": true,
     "sections": [
       {
-        "heading": "Lekcja w przygotowaniu (następna paczka treści)",
+        "heading": "1. Typowe słabości w REST API i GraphQL",
         "paragraphs": [
-          "Ten temat jest częścią pełnego kursu 50 lekcji (Bezpieczeństwo REST API, GraphQL i JWT — nadmierne udostępnianie danych i brak limitów zapytań). W kolejnej paczce uzupełniamy tu szczegółowe wyjaśnienie mechanizmów, praktykę ataku i obrony, typowe błędy oraz checklistę."
+          "Współczesne aplikacje komunikują się głównie przez API (REST, GraphQL). Częstym problemem jest <strong>nadmierne udostępnianie danych (excessive data exposure)</strong>: endpoint zwraca cały obiekt z bazy danych (w tym np. pola wewnętrzne, hasze, adresy czy flagi), a frontend tylko ukrywa część pól na ekranie.",
+          "W <strong>GraphQL</strong> dodatkowym wyzwaniem są głęboko zagnieżdżone zapytania mogące obciążyć serwer oraz nadmiernie otwarta introspekcja (introspection) na produkcji, która ułatwia poznanie całego schematu API."
+        ],
+        "bullets": [
+          "<strong>Rate limiting (ograniczanie liczby zapytań):</strong> chroni logowanie, reset hasła, wysyłanie kodów czy kosztowne endpointy przed brute-force i nadużyciami.",
+          "<strong>Mass assignment (masowe przypisywanie):</strong> gdy aplikacja automatycznie wiąże pola z JSON-a wprost z modelem bazy danych, atakujący może dopisać pole takie jak `\"isAdmin\": true`."
+        ]
+      },
+      {
+        "heading": "2. Bezpieczna weryfikacja JWT (JSON Web Token)",
+        "paragraphs": [
+          "Przy weryfikacji JWT serwer musi zawsze zweryfikować podpis kryptograficzny przy użyciu właściwego klucza i jawnie wymaganego algorytmu (nigdy nie ufać nagłówkowi `alg` przesłanemu przez klienta), a także sprawdzić czas ważności (`exp`), wystawcę (`iss`) i odbiorcę (`aud`)."
         ]
       }
     ],
-    "warning": "Ta lekcja jest na razie szkicem spisu treści — pełna treść zostanie dopisana w kolejnym kroku.",
-    "tip": "Możesz już teraz odhaczyć lekcję po zapoznaniu się z jej zakresem lub poczekać na pełną wersję w następnej paczce."
+    "warning": "Brak limitu zapytań (rate limit) na endpointach logowania, rejestracji, odzyskiwania konta czy kodów weryfikacyjnych otwiera drogę do automatycznego zgadywania i wyczerpywania zasobów.",
+    "tip": "Zawsze projektuj osobne modele odpowiedzi (DTO / serializery) dla każdego endpointu API, zamiast zwracać bezpośrednio surowy rekord z bazy danych."
   },
   {
     "id": 36,
